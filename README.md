@@ -10,6 +10,10 @@ Projeto em Python para cadastrar alunos e professores, registrar notas e consult
 - Consulta de notas e professores vinculados a um aluno.
 - Dados persistidos localmente em `dados.json`.
 
+## Requisitos do trabalho
+
+O resumo dos requisitos oficiais, o checklist de atendimento e os pontos pendentes estão em [docs/requisitos.md](docs/requisitos.md).
+
 ## Como executar
 
 1. Instale o [Python 3](https://www.python.org/downloads/).
@@ -41,6 +45,7 @@ def_adm.py         # recursos do administrador
 def_alunos.py      # recursos dos alunos
 def_professor.py   # recursos dos professores
 dados.example.json # exemplo da estrutura dos dados
+docs/requisitos.md # resumo do enunciado e checklist
 ```
 
 `dados.json` não é enviado ao GitHub: ele pode conter cadastros locais. O arquivo `dados.example.json` serve somente como referência.
