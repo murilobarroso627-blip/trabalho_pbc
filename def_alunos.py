@@ -1,126 +1,77 @@
-import json
-import threading
-import time
-import os
-import hashlib
-
+"""Funções relacionadas aos alunos."""
 import def_json
-import def_professor
-import def_adm
-
-dados = def_json.ler_json()
-
 
 def cadastrar_aluno():
+    dados = def_json.carregar_dados()
     print("\n--- CADASTRO DE ALUNO ---")
-
-    nome = input("Nome: ")
-
+    nome = input("Nome: ").strip()
+    if not nome:
+        print("O nome não pode ficar vazio.")
+        return
     if nome in dados["alunos"]:
         print("Aluno já cadastrado!")
         return
-
-    idade = input("Idade: ")
-    curso = input("Curso: ")
-    matricula = input("Matrícula: ")
-    senha = input("Senha: ")
-
     dados["alunos"][nome] = {
-        "idade": idade,
-        "curso": curso,
-        "matricula": matricula,
-        "senha": def_json.gerar_hash(senha),
-        "notas": {}
+        "idade": input("Idade: ").strip(), "curso": input("Curso: ").strip(),
+        "matricula": input("Matrícula: ").strip(),
+        "senha": def_json.gerar_hash(input("Senha: ")), "notas": {},
     }
-
-    def_json.atualizar_json(dados)
+    def_json.salvar_dados(dados)
     print("Aluno cadastrado com sucesso!")
+
+def listar_alunos():
+    alunos = def_json.carregar_dados()["alunos"]
+    print("\n--- ALUNOS CADASTRADOS ---")
+    if not alunos:
+        print("Nenhum aluno cadastrado.")
+        return
+    for nome, aluno in alunos.items():
+        print("-------------------------")
+        print(f"Nome: {nome}\nIdade: {aluno.get('idade', '')}\nCurso: {aluno.get('curso', '')}\nMatrícula: {aluno.get('matricula', '')}")
+
+def buscar_aluno():
+    exibir_cadastro(input("Nome do aluno: ").strip())
+
+def exibir_cadastro(nome):
+    aluno = def_json.carregar_dados()["alunos"].get(nome)
+    if aluno is None:
+        print("Aluno não encontrado.")
+        return
+    print("\n--- ALUNO ENCONTRADO ---")
+    print(f"Nome: {nome}\nIdade: {aluno.get('idade', '')}\nCurso: {aluno.get('curso', '')}\nMatrícula: {aluno.get('matricula', '')}")
+
+def ver_notas(nome):
+    aluno = def_json.carregar_dados()["alunos"].get(nome)
+    if aluno is None:
+        print("Aluno não encontrado.")
+        return
+    notas = aluno.get("notas", {})
+    print("\n--- NOTAS DO ALUNO ---")
+    if not notas:
+        print("Nenhuma nota cadastrada.")
+        return
+    for materia, info in notas.items():
+        print(f"{materia}: {info.get('nota', '')} | Professor: {info.get('professor', '')}")
+
+def listar_professores_do_aluno(nome):
+    aluno = def_json.carregar_dados()["alunos"].get(nome)
+    if aluno is None:
+        print("Aluno não encontrado.")
+        return
+    notas = aluno.get("notas", {})
+    if not notas:
+        print("Nenhum professor vinculado às suas matérias.")
+        return
+    print("\n--- MEUS PROFESSORES ---")
+    for materia, info in notas.items():
+        print(f"{materia}: {info.get('professor', '')}")
 
 def menu_aluno(nome):
     while True:
-        print("\n===== ÁREA DO ALUNO =====")
-        print("Aluno:", nome)
-        print("1 - Ver meu cadastro")
-        print("2 - Ver minhas notas")
-        print("3 - Ver meus professores")
-        print("4 - Sair")
-
-        opcao = input("Escolha: ")
-
-        if opcao == "1":
-            aluno = dados["alunos"][nome]
-
-            print("\n--- MEU CADASTRO ---")
-            print("Nome:", nome)
-            print("Idade:", aluno["idade"])
-            print("Curso:", aluno["curso"])
-            print("Matrícula:", aluno["matricula"])
-
-        elif opcao == "2":
-            ver_notas(nome)
-
-        elif opcao == "3":
-            notas = dados["alunos"][nome]["notas"]
-
-            if not notas:
-                print("Nenhum professor vinculado às suas matérias.")
-            else:
-                print("\n--- MEUS PROFESSORES ---")
-
-                for materia, info in notas.items():
-                    print("Matéria:", materia)
-                    print("Professor:", info["professor"])
-
-        elif opcao == "4":
-            break
-        else:
-            print("Opção inválida.")
-
-
-
-def listar_alunos():
-    print("\n--- ALUNOS CADASTRADOS ---")
-
-    if not dados["alunos"]:
-        print("Nenhum aluno cadastrado.")
-        return
-
-    for nome, aluno in dados["alunos"].items():
-        print("-------------------------")
-        print("Nome:", nome)
-        print("Idade:", aluno["idade"])
-        print("Curso:", aluno["curso"])
-        print("Matrícula:", aluno["matricula"])
-
-
-def buscar_aluno():
-    nome = input("Nome do aluno: ")
-
-    if nome not in dados["alunos"]:
-        print("Aluno não encontrado.")
-        return
-
-    aluno = dados["alunos"][nome]
-
-    print("\n--- ALUNO ENCONTRADO ---")
-    print("Nome:", nome)
-    print("Idade:", aluno["idade"])
-    print("Curso:", aluno["curso"])
-    print("Matrícula:", aluno["matricula"])
-
-
-def ver_notas(nome):
-    aluno = dados["alunos"][nome]
-
-    print("\n--- NOTAS DO ALUNO ---")
-
-    if not aluno["notas"]:
-        print("Nenhuma nota cadastrada.")
-        return
-
-    for materia, informacao in aluno["notas"].items():
-        print("-------------------------")
-        print("Matéria:", materia)
-        print("Nota:", informacao["nota"])
-        print("Professor:", informacao["professor"])
-
+        print(f"\n===== ÁREA DO ALUNO =====\nAluno: {nome}\n1 - Ver meu cadastro\n2 - Ver minhas notas\n3 - Ver meus professores\n4 - Sair")
+        opcao = input("Escolha: ").strip()
+        if opcao == "1": exibir_cadastro(nome)
+        elif opcao == "2": ver_notas(nome)
+        elif opcao == "3": listar_professores_do_aluno(nome)
+        elif opcao == "4": return
+        else: print("Opção inválida.")
