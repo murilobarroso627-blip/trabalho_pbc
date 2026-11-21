@@ -1,77 +1,103 @@
-"""Funções relacionadas aos alunos."""
 import def_json
 
+
 def cadastrar_aluno():
-    dados = def_json.carregar_dados()
+    dados = def_json.ler_json()
     print("\n--- CADASTRO DE ALUNO ---")
-    nome = input("Nome: ").strip()
-    if not nome:
-        print("O nome não pode ficar vazio.")
-        return
-    if nome in dados["alunos"]:
-        print("Aluno já cadastrado!")
-        return
-    dados["alunos"][nome] = {
-        "idade": input("Idade: ").strip(), "curso": input("Curso: ").strip(),
-        "matricula": input("Matrícula: ").strip(),
-        "senha": def_json.gerar_hash(input("Senha: ")), "notas": {},
+    matricula = input("Matrícula: ").strip()
+    if matricula in dados["alunos"]:
+            print("Matrícula já cadastrada!")
+            return
+    nome_digitado = input("Nome: ")
+    nome = def_json.validar_strings(nome_digitado)
+    while nome is None:
+        print("Nome inválido. Use somente letras (incluindo acentos) e espaços.")
+        nome_digitado = input("Nome: ")
+        nome = def_json.validar_strings(nome_digitado)
+    idade = input("Idade: ").strip()
+    curso_digitado = input("Curso: ").strip()
+    curso = def_json.validar_strings(curso_digitado)
+    while curso is None:
+        print("Curso inválido. Use somente letras (incluindo acentos) e espaços.")
+        curso_digitado = input("Curso: ").strip()
+        curso = def_json.validar_strings(curso_digitado)
+    senha = input("Senha: ")
+    dados["alunos"][matricula] = {
+        "nome": nome, "idade": idade, "curso": curso,
+        "senha": def_json.gerar_hash(senha), "notas": {}
     }
-    def_json.salvar_dados(dados)
+    def_json.atualizar_json(dados)
     print("Aluno cadastrado com sucesso!")
 
+
+def menu_aluno(matricula):
+    while True:
+        dados = def_json.ler_json()
+        aluno = dados["alunos"].get(matricula)
+        if aluno is None:
+            print("Este cadastro não existe mais. Faça login novamente.")
+            return
+        print("\n===== ÁREA DO ALUNO =====")
+        print("Aluno:", aluno.get("nome"))
+        print("1 - Ver meu cadastro\n2 - Ver minhas notas\n3 - Ver meus professores\n4 - Sair")
+        opcao = input("Escolha: ").strip()
+        if opcao == "1":
+            print("\n--- MEU CADASTRO ---")
+            print("Nome:", aluno.get("nome"), "\nIdade:", aluno.get("idade", ""),
+                  "\nCurso:", aluno.get("curso", ""),
+                  "\nMatrícula:", aluno.get("matricula", ""))
+        elif opcao == "2":
+            ver_notas(matricula)
+        elif opcao == "3":
+            notas = aluno.get("notas", {})
+            if not notas:
+                print("Nenhum professor vinculado às suas matérias.")
+            else:
+                for materia, info in notas.items():
+                    print("Matéria:", materia, "\nProfessor:", info.get("professor", "Não informado"))
+        elif opcao == "4":
+            break
+        else:
+            print("Opção inválida.")
+
+
 def listar_alunos():
-    alunos = def_json.carregar_dados()["alunos"]
+    dados = def_json.ler_json()
     print("\n--- ALUNOS CADASTRADOS ---")
-    if not alunos:
+    if not dados["alunos"]:
         print("Nenhum aluno cadastrado.")
         return
-    for nome, aluno in alunos.items():
-        print("-------------------------")
-        print(f"Nome: {nome}\nIdade: {aluno.get('idade', '')}\nCurso: {aluno.get('curso', '')}\nMatrícula: {aluno.get('matricula', '')}")
+    for matricula, aluno in dados["alunos"].items():
+        print("Matrícula:", matricula, "\nNome:", aluno.get("nome", ""),
+              "\nIdade:", aluno.get("idade", ""),
+              "\nCurso:", aluno.get("curso", ""), "\n")
+
 
 def buscar_aluno():
-    exibir_cadastro(input("Nome do aluno: ").strip())
-
-def exibir_cadastro(nome):
-    aluno = def_json.carregar_dados()["alunos"].get(nome)
+    dados = def_json.ler_json()
+    matricula = input("Matrícula do aluno: ").strip()
+    aluno = dados["alunos"].get(matricula)
     if aluno is None:
         print("Aluno não encontrado.")
         return
     print("\n--- ALUNO ENCONTRADO ---")
-    print(f"Nome: {nome}\nIdade: {aluno.get('idade', '')}\nCurso: {aluno.get('curso', '')}\nMatrícula: {aluno.get('matricula', '')}")
+    print("Nome:", aluno.get("nome", ""), "\nIdade:", aluno.get("idade", ""),
+          "\nCurso:", aluno.get("curso", ""),
+          "\nMatrícula:", matricula)
 
-def ver_notas(nome):
-    aluno = def_json.carregar_dados()["alunos"].get(nome)
+
+def ver_notas(matricula):
+    dados = def_json.ler_json()
+    aluno = dados["alunos"].get(matricula)
     if aluno is None:
         print("Aluno não encontrado.")
         return
-    notas = aluno.get("notas", {})
+    notas = aluno.setdefault("notas", {})
     print("\n--- NOTAS DO ALUNO ---")
     if not notas:
         print("Nenhuma nota cadastrada.")
         return
     for materia, info in notas.items():
-        print(f"{materia}: {info.get('nota', '')} | Professor: {info.get('professor', '')}")
-
-def listar_professores_do_aluno(nome):
-    aluno = def_json.carregar_dados()["alunos"].get(nome)
-    if aluno is None:
-        print("Aluno não encontrado.")
-        return
-    notas = aluno.get("notas", {})
-    if not notas:
-        print("Nenhum professor vinculado às suas matérias.")
-        return
-    print("\n--- MEUS PROFESSORES ---")
-    for materia, info in notas.items():
-        print(f"{materia}: {info.get('professor', '')}")
-
-def menu_aluno(nome):
-    while True:
-        print(f"\n===== ÁREA DO ALUNO =====\nAluno: {nome}\n1 - Ver meu cadastro\n2 - Ver minhas notas\n3 - Ver meus professores\n4 - Sair")
-        opcao = input("Escolha: ").strip()
-        if opcao == "1": exibir_cadastro(nome)
-        elif opcao == "2": ver_notas(nome)
-        elif opcao == "3": listar_professores_do_aluno(nome)
-        elif opcao == "4": return
-        else: print("Opção inválida.")
+        print("-------------------------")
+        print("Matéria:", materia, "\nNota:", info.get("nota", ""),
+              "\nProfessor:", info.get("professor", ""))
