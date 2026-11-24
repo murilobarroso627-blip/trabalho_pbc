@@ -25,28 +25,33 @@ def validar_strings(nome):
 
     return nome
 
-
-def ler_json():
-    """Carrega sempre a versão atual dos dados do arquivo."""
-    with open(ARQUIVO_DADOS, "r", encoding="utf-8") as arquivo:
-        dados = json.load(arquivo)
-    return dados
-
-
-def atualizar_json(novos_dados):
-    """Salva de forma atômica para evitar arquivo parcialmente gravado."""
-    with open(ARQUIVO_DADOS, "w", encoding="utf-8") as arquivo:
-        json.dump(novos_dados, arquivo, indent=4)
-
-def reiniciar_json():
-    dados = {
+def dados_iniciais():
+    return {
         "alunos": {},
         "professores": {},
         "administradores": {"admin": {"senha": gerar_hash("1234")}}
     }
-    atualizar_json(dados)
-    print("Sistema reiniciado. Login padrão: admin / 1234")
 
+
+def ler_json():
+    """Carrega os dados. Se o arquivo não existir, cria com os dados iniciais."""
+    try:
+        with open(ARQUIVO_DADOS, "r", encoding="utf-8") as arquivo:
+            return json.load(arquivo)
+    except (FileNotFoundError, json.JSONDecodeError):
+        dados = dados_iniciais()
+        atualizar_json(dados)
+        return dados
+
+
+def atualizar_json(novos_dados):
+    with open(ARQUIVO_DADOS, "w", encoding="utf-8") as arquivo:
+        json.dump(novos_dados, arquivo, indent=4, ensure_ascii=False)
+
+
+def reiniciar_json():
+    atualizar_json(dados_iniciais())
+    print("Sistema reiniciado. Login padrão: admin / 1234")
 
 def gerar_hash(senha):
     return hashlib.sha256(str(senha).encode("utf-8")).hexdigest()
@@ -66,3 +71,9 @@ def login(categoria):
         return matricula
     print("Senha incorreta.")
     return None
+
+def ler_opcao(prompt):
+    try:
+        return int(input(prompt).strip())
+    except ValueError:
+        return -1
