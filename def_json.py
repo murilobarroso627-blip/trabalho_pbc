@@ -1,11 +1,8 @@
 import hashlib
 import json
-import os
-import tempfile
 import unicodedata
-from pathlib import Path
 
-ARQUIVO_DADOS = Path(__file__).resolve().with_name("dados.json")
+ARQUIVO_DADOS = "dados.json"
 
 
 def validar_strings(nome):
@@ -31,45 +28,15 @@ def validar_strings(nome):
 
 def ler_json():
     """Carrega sempre a versão atual dos dados do arquivo."""
-    if not ARQUIVO_DADOS.exists():
-        dados_iniciais = {
-            "alunos": {}, "professores": {},
-            "administradores": {"admin": {"senha": gerar_hash("1234")}}
-        }
-        atualizar_json(dados_iniciais)
-
-    try:
-        with ARQUIVO_DADOS.open("r", encoding="utf-8") as arquivo:
-            dados = json.load(arquivo)
-    except (json.JSONDecodeError, OSError) as erro:
-        raise RuntimeError(f"Não foi possível carregar {ARQUIVO_DADOS}: {erro}") from erro
-
-    if not isinstance(dados, dict):
-        raise ValueError("A estrutura de dados.json é inválida.")
-    for categoria in ("alunos", "professores", "administradores"):
-        dados.setdefault(categoria, {})
+    with open(ARQUIVO_DADOS, "r", encoding="utf-8") as arquivo:
+        dados = json.load(arquivo)
     return dados
 
 
 def atualizar_json(novos_dados):
     """Salva de forma atômica para evitar arquivo parcialmente gravado."""
-    ARQUIVO_DADOS.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporario = tempfile.mkstemp(
-        prefix="dados_", suffix=".tmp", dir=str(ARQUIVO_DADOS.parent)
-    )
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as arquivo:
-            json.dump(novos_dados, arquivo, indent=4, ensure_ascii=False)
-            arquivo.flush()
-            os.fsync(arquivo.fileno())
-        os.replace(temporario, ARQUIVO_DADOS)
-    except Exception:
-        try:
-            os.unlink(temporario)
-        except OSError:
-            pass
-        raise
-
+    with open(ARQUIVO_DADOS, "w", encoding="utf-8") as arquivo:
+        json.dump(novos_dados, arquivo, indent=4)
 
 def reiniciar_json():
     dados = {
