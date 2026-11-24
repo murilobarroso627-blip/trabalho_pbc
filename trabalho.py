@@ -8,12 +8,9 @@ import def_alunos as alunos
 
 def input_com_timeout(prompt, timeout=60):
     resposta = []
-    def perguntar():
-        try:
-            resposta.append(input(prompt))
-        except EOFError:
-            pass
-    thread = threading.Thread(target=perguntar, daemon=True)
+    teste = json.ler_opcao("Escolha uma opção: ")
+    resposta.append(teste)
+    thread = threading.Thread(target=json.ler_opcao, daemon=True)
     thread.start()
     thread.join(timeout)
     if thread.is_alive():
@@ -30,24 +27,24 @@ def main():
         opcao = input_com_timeout("Escolha uma opção: ", timeout=60)
         if opcao is None:
             break
-        opcao = opcao.strip()
-        if opcao == "1":
-            nome = json.login("administradores")
-            if nome:
-                adm.menu_admin()
-        elif opcao == "2":
-            nome = json.login("professores")
-            if nome:
-                professores.menu_professor(nome)
-        elif opcao == "3":
-            nome = json.login("alunos")
-            if nome:
-                alunos.menu_aluno(nome)
-        elif opcao == "4":
-            print("Encerrando o sistema...")
-            break
-        else:
-            print("Opção inválida.")
+        match opcao:
+            case 1:
+                nome = json.login("administradores")
+                if nome:
+                    adm.menu_admin()
+            case 2:
+                nome = json.login("professores")
+                if nome:
+                    professores.menu_professor(nome)
+            case 3:
+                nome = json.login("alunos")
+                if nome:
+                    alunos.menu_aluno(nome)
+            case 4:
+                print("Encerrando o sistema...")
+                break
+            case _:
+                print("Opção inválida.")
     print("\nFIM DO SISTEMA!")
 
 main()
