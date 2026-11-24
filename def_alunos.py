@@ -82,13 +82,13 @@ def menu_aluno(matricula):
         print("\n===== ÁREA DO ALUNO =====")
         print("Aluno:", aluno.get("nome"))
         print("1 - Ver meu cadastro\n2 - Ver minhas notas\n3 - Ver meus professores\n4 - Sair")
-        opcao = int(input("Escolha: ").strip())
+        opcao = json.ler_opcao("Escolha uma opção: ")
         match opcao:
             case 1:
                 print("\n--- MEU CADASTRO ---")
                 print("Nome:", aluno.get("nome"), "\nIdade:", aluno.get("idade", ""),
                       "\nCurso:", aluno.get("curso", ""),
-                      "\nMatrícula:", aluno.get("matricula", ""))
+                      "\nMatrícula:", matricula, "")
             case 2:
                 ver_notas(matricula)
             case 3:
