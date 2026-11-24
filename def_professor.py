@@ -2,6 +2,17 @@ import def_adm as adm
 import def_alunos as alunos
 import def_json as json
 
+def ler_nota(prompt):
+    while True:
+        try:
+            nota = float(input(prompt).replace(",", "."))
+            if 0 <= nota <= 10:
+                return nota
+            else:
+                print("A nota precisa estar entre 0 e 10.")
+        except ValueError:
+            print("Entrada inválida. Digite um número entre 0 e 10.")
+
 def cadastrar_professor():
     dados = json.ler_json()
     print("\n--- CADASTRO DE PROFESSOR ---")
@@ -64,7 +75,6 @@ def mostrar_professor(matricula, professor):
     print("Matrícula:", matricula, "\nNome:", professor.get("nome", ""),
           "\nIdade:", professor.get("idade", ""),
           "\nCurso:", professor.get("curso", ""),
-          "\nMatrícula:", professor.get("matricula", ""),
           "\nMatéria:", professor.get("materia", ""))
 
 
@@ -81,10 +91,7 @@ def adicionar_nota():
         print("Matéria inválida. Use somente letras (incluindo acentos) e espaços.")
         materia_digitada = input("Matéria: ").strip()
         materia = json.validar_strings(materia_digitada)
-    nota = float(input("Nota (0 a 10): ").replace(",", "."))
-    while not 0 <= nota <= 10:
-        print("A nota precisa estar entre 0 e 10.")
-        nota = float(input("Nota (0 a 10): ").replace(",", "."))
+    nota = ler_nota("Nota (0 a 10): ")
     professor = input("Matrícula do professor responsável: ").strip()
     if professor not in dados["professores"]:
         print("Professor não encontrado.")
@@ -111,30 +118,24 @@ def editar_nota():
     if materia not in notas:
         print("Nota não encontrada.")
         return
-    try:
-        nova_nota = float(input("Nova nota: ").replace(",", "."))
-        if not 0 <= nova_nota <= 10:
-            print("A nota deve estar entre 0 e 10.")
-            return
-    except ValueError:
-        print("Nota inválida.")
-        return
+    nova_nota = ler_nota("Nova nota (0 a 10): ")
     notas[materia]["nota"] = nova_nota
     json.atualizar_json(dados)
     print("Nota alterada!")
 
 
-def menu_professor(nome_professor):
+def menu_professor(matricula_professor):
     while True:
         dados = json.ler_json()
-        if nome_professor not in dados["professores"]:
+        professor = dados["professores"].get(matricula_professor)
+        if professor is None:
             print("Cadastro do professor não encontrado. Faça login novamente.")
             return
         print("\n===== ÁREA DO PROFESSOR =====")
-        print("Professor:", nome_professor)
+        print("Professor:", professor.get("nome"))
         print("1 - Cadastrar aluno\n2 - Listar alunos\n3 - Buscar aluno\n4 - Editar cadastro de aluno")
         print("5 - Adicionar nota\n6 - Editar nota\n7 - Ver cadastro de professor\n8 - Listar outros professores\n9 - Sair")
-        opcao = int(input("Escolha: ").strip())
+        opcao = json.ler_opcao("Escolha uma opção: ")
         match opcao:
             case 1:
                 alunos.cadastrar_aluno()
@@ -149,9 +150,10 @@ def menu_professor(nome_professor):
             case 6:
                 editar_nota()
             case 7:
-                nome = input("Digite o nome do professor para ver o cadastro: ").strip()
-                if nome in dados["professores"]:
-                    mostrar_professor(nome, dados["professores"][nome])
+                matricula = input("Digite a matrícula do professor para ver o cadastro: ").strip()
+                professor = dados["professores"].get(matricula)
+                if professor:
+                    mostrar_professor(matricula, professor)
                 else:
                     print("Professor não encontrado.")
             case 8:
