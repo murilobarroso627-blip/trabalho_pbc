@@ -67,15 +67,14 @@ def buscar_professor():
     if professor is None:
         print("Professor não encontrado.")
         return
+    print("\n--- PROFESSOR ENCONTRADO ---")
     mostrar_professor(matricula, professor)
 
-
 def mostrar_professor(matricula, professor):
-    print("\n--- PROFESSOR ENCONTRADO ---")
     print("Matrícula:", matricula, "\nNome:", professor.get("nome", ""),
-          "\nIdade:", professor.get("idade", ""),
-          "\nCurso:", professor.get("curso", ""),
-          "\nMatéria:", professor.get("materia", ""))
+        "\nIdade:", professor.get("idade", ""),
+        "\nCurso:", professor.get("curso", ""),
+        "\nMatéria:", professor.get("materia", ""))
 
 
 def adicionar_nota():
