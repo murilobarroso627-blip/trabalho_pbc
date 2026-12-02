@@ -1,4 +1,3 @@
-"""Arquivo principal do Sistema Escolar. Execute este arquivo para iniciar."""
 import threading
 import def_json as json
 import def_adm as adm
@@ -8,15 +7,20 @@ import def_alunos as alunos
 
 def input_com_timeout(prompt, timeout=60):
     resposta = []
-    teste = json.ler_opcao("Escolha uma opção: ")
-    resposta.append(teste)
-    thread = threading.Thread(target=json.ler_opcao, daemon=True)
+
+    def perguntar():
+        try:
+            resposta.append(json.ler_opcao(prompt))
+        except EOFError:
+            pass
+
+    thread = threading.Thread(target=perguntar, daemon=True)
     thread.start()
     thread.join(timeout)
     if thread.is_alive():
         print("\n[Aviso] 1 minuto de inatividade. Encerrando...")
         return None
-    return resposta[0] if resposta else ""
+    return resposta[0] if resposta else None
 
 
 def main():
