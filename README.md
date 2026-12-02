@@ -102,6 +102,14 @@ A nota de um aluno guarda a matrícula do professor responsável, e é por essa 
 
 O `dados.json` não é enviado ao GitHub, porque pode conter cadastros locais. Use o `dados.example.json` apenas como referência.
 
+## Autores
+
+Projeto desenvolvido em grupo para a disciplina de PBC:
+
+- [Murilo](https://github.com/murilobarroso627-blip)
+- Matheus.
+- Lucca.
+
 ## Limitações conhecidas
 
 - As notas ficam dentro do registro do aluno, sem identificador próprio.
